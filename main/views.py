@@ -1,17 +1,37 @@
-from rest_framework import viewsets
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView, ListAPIView
-from rest_framework.response import Response
-from rest_framework.permissions import IsAdminUser, AllowAny
-from rest_framework.filters import SearchFilter, OrderingFilter
-from django_filters.rest_framework import DjangoFilterBackend
+from django.db import transaction
 from django.shortcuts import render
-from .permissions import IsAdminOrReadOnly
-from .models import Category, Brand, Product, ProductImage, ProductSpec, Review, Order, OrderItem, CallbackRequest
-from .serializers import Register,LoginSerialiser,CategorySerializer, BrandSerializer, ProductSerializer, ProductImageSerializer, ProductSpecSerializer, ReviewSerializer, OrderSerializer, OrderItemSerializer, CallbackRequestSerializer
-from rest_framework.decorators import api_view
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import serializers, status, viewsets
 from rest_framework.authtoken.models import Token
-from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.generics import (
+    ListAPIView,
+    ListCreateAPIView,
+    RetrieveDestroyAPIView,
+    RetrieveUpdateDestroyAPIView,
+)
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
 
+from .filters import ProductFilter
+from .models import (
+    Brand,
+    CallbackRequest,
+    Cart,
+    CartItem,
+    Category,
+    Comparison,
+    Favorite,
+    Order,
+    OrderItem,
+    Product,
+    ProductImage,
+    ProductSpec,
+    Review,
+)
+from .permissions import IsAdminOrReadOnly
+from .serializers import (BrandSerializer,CallbackRequestSerializer,CartItemSerializer,CartSerializer,CategorySerializer,CheckoutSerializer,ComparisonSerializer,FavoriteSerializer,LoginSerialiser,OrderItemSerializer,OrderSerializer,ProductImageSerializer,ProductSerializer,ProductSpecSerializer,ProfileSerializer,Register,ReviewSerializer,)
 
 
 def home(request):
@@ -47,12 +67,12 @@ class ProductListCreateView(ListCreateAPIView):
     serializer_class = ProductSerializer
     permission_classes = [IsAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
-    filterset_fields = ['category', 'brand', 'frame_material', 'brake_type', 'is_foldable', 'is_featured', 'is_new', 'motor_power', 'battery_capacity', 'wheel_size']
+    filterset_class = ProductFilter
     search_fields = ['name', 'description', 'short_description', 'sku', 'brand__name', 'category__name']
     ordering_fields = ['name', 'price', 'created_at', 'motor_power', 'max_speed', 'range_km', 'weight_kg']
 
     def get_queryset(self):
-        queryset = Product.objects.select_related('category', 'brand')
+        queryset = Product.objects.select_related('category', 'brand').prefetch_related('images', 'extra_specs')
         if not self.request.user.is_staff:
             queryset = queryset.filter(is_active=True, category__is_active=True)
         return queryset
@@ -65,7 +85,7 @@ class ProductRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
     lookup_field = 'slug'
 
     def get_queryset(self):
-        queryset = Product.objects.select_related('category', 'brand')
+        queryset = Product.objects.select_related('category', 'brand').prefetch_related('images', 'extra_specs')
         if not self.request.user.is_staff:
             queryset = queryset.filter(is_active=True, category__is_active=True)
         return queryset
@@ -133,7 +153,7 @@ class ReviewRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
 
 
 class OrderListCreateView(ListCreateAPIView):
-    queryset = Order.objects.all()
+    queryset = Order.objects.prefetch_related('items')
     serializer_class = OrderSerializer
     permission_classes = [IsAdminUser]
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
@@ -143,13 +163,13 @@ class OrderListCreateView(ListCreateAPIView):
 
 
 class OrderRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
-    queryset = Order.objects.all()
+    queryset = Order.objects.prefetch_related('items')
     serializer_class = OrderSerializer
     permission_classes = [IsAdminUser]
 
 
 class OrderItemViewSet(viewsets.ModelViewSet):
-    queryset = OrderItem.objects.all()
+    queryset = OrderItem.objects.order_by('id')
     serializer_class = OrderItemSerializer
     permission_classes = [IsAdminUser]
     filter_backends = [DjangoFilterBackend]
@@ -181,6 +201,7 @@ class CallbackRequestRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
 
 class StatisticView(ListAPIView):
     permission_classes = [IsAdminUser]
+    pagination_class = None
 
     def list(self, request, *args, **kwargs):
         statistic = {
@@ -195,59 +216,206 @@ class StatisticView(ListAPIView):
             'new_orders': Order.objects.filter(status=Order.Status.NEW).count(),
             'completed_orders': Order.objects.filter(status=Order.Status.DONE).count(),
             'callback_requests': CallbackRequest.objects.count(),
-            'unprocessed_callbacks': CallbackRequest.objects.filter(is_processed=False).count()
+            'unprocessed_callbacks': CallbackRequest.objects.filter(is_processed=False).count(),
         }
         return Response(statistic)
 
-@api_view(['POST'])
-def register (request):
 
-    serializers = Register(data = request.data)
-    if serializers.is_valid():
-        user = serializers.save()
+class CartView(RetrieveDestroyAPIView):
+    serializer_class = CartSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        cart, _ = Cart.objects.get_or_create(user=self.request.user)
+        return cart
+
+    def perform_destroy(self, instance):
+        instance.items.all().delete()
+
+
+class CartItemListCreateView(ListCreateAPIView):
+    serializer_class = CartItemSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return CartItem.objects.none()
+        return CartItem.objects.filter(cart__user=self.request.user).select_related('product').order_by('id')
+
+    def perform_create(self, serializer):
+        cart, _ = Cart.objects.get_or_create(user=self.request.user)
+        serializer.save(cart=cart)
+
+
+class CartItemRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
+    serializer_class = CartItemSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return CartItem.objects.none()
+        return CartItem.objects.filter(cart__user=self.request.user).select_related('product').order_by('id')
+
+
+class FavoriteListCreateView(ListCreateAPIView):
+    serializer_class = FavoriteSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Favorite.objects.none()
+        return Favorite.objects.filter(user=self.request.user).select_related('product').order_by('-created_at')
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class FavoriteRetrieveDestroyAPIView(RetrieveDestroyAPIView):
+    serializer_class = FavoriteSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Favorite.objects.none()
+        return Favorite.objects.filter(user=self.request.user).select_related('product')
+
+
+class ComparisonListCreateView(ListCreateAPIView):
+    serializer_class = ComparisonSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = None
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Comparison.objects.none()
+        return Comparison.objects.filter(user=self.request.user).select_related('product').order_by('created_at')
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class ComparisonRetrieveDestroyAPIView(RetrieveDestroyAPIView):
+    serializer_class = ComparisonSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Comparison.objects.none()
+        return Comparison.objects.filter(user=self.request.user).select_related('product')
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def checkout(request):
+    serializer = CheckoutSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    cart = Cart.objects.filter(user=request.user).first()
+    if cart is None or not cart.items.exists():
+        return Response({'detail': 'Корзина пуста.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    with transaction.atomic():
+        items = list(cart.items.all())
+        products = {
+            product.pk: product
+            for product in Product.objects.select_related('category')
+            .select_for_update()
+            .filter(pk__in=[item.product_id for item in items])
+        }
+
+        order = serializer.save(user=request.user)
+
+        for item in items:
+            product = products[item.product_id]
+
+            if not product.is_active or not product.category.is_active:
+                raise serializers.ValidationError(
+                    {'detail': f'Товар «{product.name}» сейчас недоступен.'}
+                )
+            if product.stock < item.quantity:
+                raise serializers.ValidationError(
+                    {'detail': f'Товара «{product.name}» осталось только {product.stock} шт.'}
+                )
+
+            OrderItem.objects.create(
+                order=order,
+                product=product,
+                price=product.price,
+                quantity=item.quantity,
+            )
+            product.stock -= item.quantity
+            product.save(update_fields=['stock', 'updated_at'])
+
+        cart.items.all().delete()
+
+    return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+
+
+@api_view(['GET', 'PATCH'])
+@permission_classes([IsAuthenticated])
+def profile(request):
+    if request.method == 'PATCH':
+        serializer = ProfileSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+    else:
+        serializer = ProfileSerializer(request.user)
+    return Response(serializer.data)
+
+
+class MyOrdersView(ListAPIView):
+    serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Order.objects.none()
+        return Order.objects.filter(user=self.request.user).prefetch_related('items')
+
+
+@api_view(['POST'])
+def register(request):
+    serializers_ = Register(data=request.data)
+    if serializers_.is_valid():
+        user = serializers_.save()
 
         return Response(
-                {
-                    'Answer':'Successfull',
-                    'username':user.username
-                },
-                status= status.HTTP_201_CREATED
-            )
+            {
+                'Answer': 'Successfull',
+                'username': user.username,
+            },
+            status=status.HTTP_201_CREATED,
+        )
     return Response(
-        serializers.errors,
-        status=status.HTTP_400_BAD_REQUEST
+        serializers_.errors,
+        status=status.HTTP_400_BAD_REQUEST,
     )
+
 
 @api_view(['POST'])
 def login(request):
-    serializers = LoginSerialiser(
-        data = request.data
-    )
-    if serializers.is_valid():
-        user = serializers.validated_data['user']
+    serializers_ = LoginSerialiser(data=request.data)
+    if serializers_.is_valid():
+        user = serializers_.validated_data['user']
 
-        token, created = Token.objects.get_or_create(
-            user = user 
-        )
+        token, created = Token.objects.get_or_create(user=user)
         return Response({
-            'massages':'Login Successfull',
-            'token':token.key
+            'massages': 'Login Successfull',
+            'token': token.key,
         })
     return Response(
-        serializers.errors,
-        status=400
+        serializers_.errors,
+        status=status.HTTP_400_BAD_REQUEST,
     )
 
+
 @api_view(['POST'])
-def logout (request):
+def logout(request):
     if request.user.is_authenticated:
-        Token.objects.filter(
-            user=request.user
-        ).delete()
+        Token.objects.filter(user=request.user).delete()
         return Response({
-            'massages':'Logout successfull'
+            'massages': 'Logout successfull',
         })
     return Response({
-        'massages':'Не был авторизован!'
+        'massages': 'Не был авторизован!',
     })
-

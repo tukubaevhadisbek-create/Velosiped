@@ -1,0 +1,5 @@
+Django>=6.0
+djangorestframework>=3.16
+django-filter>=25.1
+drf-yasg>=1.21.10
+Pillow>=11.0
