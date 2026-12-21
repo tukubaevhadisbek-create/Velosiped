@@ -1,0 +1,21 @@
+{% load static %}
+
+<section class="equipment_section">
+    <div class="equipment_content">
+
+        <h1>Экипировка</h1>
+
+        <div class="cards">
+            {% for product in equipment_products %}
+
+                {% include 'product_card.html' %}
+
+            {% empty %}
+                <p>Товаров пока нет</p>
+            {% endfor %}
+        </div>
+
+        <a href="#catalog" class="show_all">Показать все</a>
+
+    </div>
+</section>

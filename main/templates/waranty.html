@@ -1,0 +1,220 @@
+{% load static %}
+
+<section class="warranty-section">
+
+    <div class="warranty-container">
+
+        <div class="warranty-intro">
+
+            <p>
+                Одной из важных составляющих работы
+                нашего интернет-магазина является то,
+                что продаваемые товары сертифицированы
+                и обеспечены фирменной гарантией
+                фирм-производителей.
+            </p>
+
+            <p>
+                Также, для удобства покупателей, наш
+                магазин помогает в формировании
+                гарантийных запросов по всем
+                нижеперечисленным брендам.
+                При любом гарантийном случае можно
+                обращаться напрямую к нам.
+            </p>
+
+        </div>
+
+        <h2 class="warranty-title">
+            Гарантия на бренды
+        </h2>
+
+        <div class="warranty-tables">
+
+            <div class="warranty-table">
+
+                {% for item in warranties_left %}
+
+                <div class="warranty-row">
+
+                    <span class="warranty-brand">
+                        {{ item.brand.name }}
+                    </span>
+
+                    <span class="warranty-period">
+
+                        {% if item.warranty_months %}
+                            {{ item.warranty_months }} месяцев
+                        {% else %}
+                            —
+                        {% endif %}
+
+                        {% if item.additional_warranty %}
+                            {{ item.additional_warranty }}
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="warranty-table">
+
+                {% for item in warranties_right %}
+
+                <div class="warranty-row">
+
+                    <span class="warranty-brand">
+                        {{ item.brand.name }}
+                    </span>
+
+                    <span class="warranty-period">
+
+                        {% if item.warranty_months %}
+                            {{ item.warranty_months }} месяцев
+                        {% else %}
+                            —
+                        {% endif %}
+
+                        {% if item.additional_warranty %}
+                            {{ item.additional_warranty }}
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <div class="warranty-requirements">
+
+            <h3>
+                Для осуществления гарантийного
+                обслуживания необходимы:
+            </h3>
+
+            <ul class="warranty-check-list">
+
+                <li>
+                    Правильно и без помарок и исправлений
+                    заполненный гарантийный талон,
+                    в котором должны быть указаны модель
+                    и серийный номер изделия, дата продажи
+                    и печать торгующей организации;
+                </li>
+
+                <li>
+                    Документ, подтверждающий покупку
+                    (товарная накладная);
+                </li>
+
+                <li>
+                    Полная комплектация товара.
+                </li>
+
+            </ul>
+
+            <div class="warranty-note">
+
+                Обращаем также ваше внимание на то,
+                что при получении и оплате заказа
+                покупатель в присутствии курьера должен
+                проверить комплектацию и внешний вид
+                изделия на предмет отсутствия физических
+                дефектов (царапин, трещин, сколов и т.п.).
+
+            </div>
+
+        </div>
+
+        <div class="warranty-exceptions">
+
+            <h3>
+                Гарантийное обслуживание
+                <span>НЕ</span> производится, если:
+            </h3>
+
+            <div class="warranty-exceptions-grid">
+
+                <div class="warranty-exceptions-content">
+
+                    <div class="warranty-orange">
+
+                        <ul>
+
+                            <li>
+                                Утерян или не заполнен
+                                гарантийный талон
+                            </li>
+
+                            <li>
+                                Оборудование было поставлено
+                                неофициально
+                            </li>
+
+                            <li>
+                                Изделие имеет следы
+                                механического повреждения
+                                или вскрытия
+                            </li>
+
+                            <li>
+                                Нарушены заводские пломбы
+                            </li>
+
+                            <li>
+                                Были нарушены условия
+                                эксплуатации, транспортировки
+                                или хранения
+                            </li>
+
+                            <li>
+                                Проводился ремонт лицами,
+                                не являющимися сотрудниками
+                                авторизованного сервисного центра
+                            </li>
+
+                            <li>
+                                Использовались неоригинальные
+                                комплектующие
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                    <div class="warranty-note">
+
+                        Подробное описание условий
+                        предоставления гарантии вы можете
+                        найти в документации к приобретённому
+                        товару и/или на сайте соответствующего
+                        производителя.
+
+                    </div>
+
+                </div>
+
+                <div class="warranty-photo">
+
+                    <img
+                        src="{% static 'svg/velo_suu.svg' %}"
+                        alt="Велосипед"
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

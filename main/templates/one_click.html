@@ -1,0 +1,71 @@
+<div class="oc_modal" id="one-click-{{ product.id }}">
+
+    <a href="#close-modal" class="oc_overlay"></a>
+
+    <div class="oc_window">
+
+        <a href="#close-modal" class="oc_close">×</a>
+
+        <h2>Заказ в один клик</h2>
+
+        <div class="oc_content">
+
+            <div class="oc_product">
+
+                {% if product.main_image %}
+
+                <img src="{{ product.main_image.url }}"
+                     alt="{{ product.name }}">
+
+                {% endif %}
+
+                <p>{{ product.name }}</p>
+
+            </div>
+
+            <form method="POST"
+                  action="{% url 'one_click_order' product.slug %}"
+                  class="oc_form">
+
+                {% csrf_token %}
+
+                <p class="oc_description">
+                    Укажите ваше имя и телефон, и наш менеджер
+                    свяжется с вами для оформления заказа.
+                </p>
+
+                <input type="text"
+                       name="name"
+                       placeholder="Имя"
+                       maxlength="100"
+                       required>
+
+                <input type="tel"
+                       name="phone"
+                       placeholder="Телефон"
+                       maxlength="30"
+                       required>
+
+                <p class="oc_agreement">
+
+                    Нажимая на кнопку «Заказать», я даю своё
+                    согласие на обработку персональных данных
+                    и принимаю
+
+                    <a href="{% url 'pol_sog' %}">
+                        условия соглашения.
+                    </a>
+
+                </p>
+
+                <button type="submit">
+                    Заказать
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

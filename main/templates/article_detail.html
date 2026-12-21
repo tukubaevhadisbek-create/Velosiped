@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ article.title }} | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="article-detail">
+
+    <div class="article-container">
+
+        <a href="{% url 'blog' %}" class="article-back">
+            ← Вернуться в блог
+        </a>
+
+        <h1>{{ article.title }}</h1>
+
+        <p class="article-date">
+            {{ article.created_at|date:"d.m.Y" }}
+        </p>
+
+        {% if article.image %}
+            <img src="{{ article.image.url }}"
+                 alt="{{ article.title }}"
+                 class="article-image">
+        {% endif %}
+
+        <div class="article-text">
+            {{ article.text|linebreaks }}
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

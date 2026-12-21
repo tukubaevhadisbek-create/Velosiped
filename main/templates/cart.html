@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Корзина | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="wb_cart_page">
+
+    <div class="wb_cart_container">
+
+        <div class="wb_cart_breadcrumbs">
+            <a href="/">Главная</a> /
+            <span>Корзина</span>
+        </div>
+
+        <h1>Корзина</h1>
+
+        {% for message in messages %}
+        <p class="wb_cart_message">{{ message }}</p>
+        {% endfor %}
+
+        <div class="wb_cart_content">
+
+            <div class="wb_cart_left">
+
+                <div class="wb_cart_top">
+
+                    <a href="/">Вернуться к покупкам</a>
+
+                    {% if items %}
+
+                    <form method="POST" action="{% url 'cart_page' %}">
+                        {% csrf_token %}
+
+                        <button type="submit" name="action" value="clear">
+                            Очистить корзину
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+                </div>
+
+                {% for item in items %}
+
+                <div class="wb_cart_item">
+
+                    <a href="{{ item.product.get_absolute_url }}" class="wb_cart_image">
+
+                        {% if item.product.main_image %}
+
+                        <img src="{{ item.product.main_image.url }}" alt="{{ item.product.name }}">
+
+                        {% endif %}
+
+                    </a>
+
+                    <a href="{{ item.product.get_absolute_url }}" class="wb_cart_name">
+
+                        {{ item.product.name }}
+
+                    </a>
+
+                    <form method="POST" action="{% url 'cart_page' %}" class="wb_cart_quantity">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+
+                        <button type="submit" name="action" value="minus">
+                            −
+                        </button>
+
+                        <span>{{ item.quantity }}</span>
+
+                        <button type="submit" name="action" value="plus">
+                            +
+                        </button>
+
+                    </form>
+
+                    <div class="wb_cart_price">
+
+                        <span>{{ item.subtotal|floatformat:0 }} ₽</span>
+
+                        {% if item.product.old_price > item.product.price %}
+
+                        <del>{{ item.product.old_price|floatformat:0 }} ₽/шт.</del>
+
+                        {% endif %}
+
+                    </div>
+
+                    <form method="POST" action="{% url 'cart_page' %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+
+                        <button type="submit" name="action" value="remove" class="wb_cart_remove">
+
+                            ×
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+                {% empty %}
+
+                <div class="wb_cart_empty">
+
+                    <h2>Ваша корзина пуста</h2>
+
+                    <p>Добавьте товары, чтобы оформить заказ.</p>
+
+                    <a href="/">Перейти к покупкам</a>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="wb_cart_summary">
+
+                <div class="wb_cart_summary_row">
+
+                    <span>Сумма заказа<br>(без скидки)</span>
+
+                    <span>{{ total_without_discount|floatformat:0 }} ₽</span>
+
+                </div>
+
+                <div class="wb_cart_summary_row">
+
+                    <span>Скидка</span>
+
+                    <span>{{ discount|floatformat:0 }} ₽</span>
+
+                </div>
+
+                <div class="wb_cart_total">
+
+                    <span>Итого</span>
+
+                    <span>{{ total|floatformat:0 }} ₽</span>
+
+                </div>
+
+                {% if items %}
+
+                <a href="{% url 'checkout' %}" class="wb_cart_checkout">
+
+                    Оформить заказ
+
+                </a>
+
+                {% else %}
+
+                <button type="button" class="wb_cart_checkout" disabled>
+
+                    Оформить заказ
+
+                </button>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="pd_section">
+
+            <h2>Похожие товары</h2>
+
+            <div class="pd_related">
+
+                {% for item in related_products %}
+
+                <a href="{{ item.get_absolute_url }}" class="pd_related_card">
+
+                    <div class="pd_related_top">
+
+                        {% if item.brand.logo %}
+
+                        <img src="{{ item.brand.logo.url }}" alt="{{ item.brand.name }}">
+
+                        {% endif %}
+
+                        {% if item.in_stock %}
+
+                        <span class="pd_available">В наличии</span>
+
+                        {% else %}
+
+                        <span class="pd_unavailable">Распродано</span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="pd_related_image">
+
+                        {% if item.main_image %}
+
+                        <img src="{{ item.main_image.url }}" alt="{{ item.name }}">
+
+                        {% endif %}
+
+                    </div>
+
+                    <h3>{{ item.name }}</h3>
+
+                    <div class="pd_related_price">
+
+                        <span>{{ item.price|floatformat:0 }} ₽</span>
+
+                        {% if item.old_price %}
+
+                        <del>{{ item.old_price|floatformat:0 }} ₽</del>
+
+                        {% endif %}
+
+                    </div>
+
+                </a>
+
+                {% empty %}
+
+                <p>Пока нет похожих товаров.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <a href="#top" class="wb_cart_up">⌃</a>
+
+    </div>
+
+</section>
+
+{% endblock %}

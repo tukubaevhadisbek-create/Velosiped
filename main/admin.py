@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import (Brand,CallbackRequest,Cart,CartItem,Category,Comparison,Favorite,Order,OrderItem,Product,ProductImage,ProductSpec,Review,)
+from .models import (BrandWarranty,Brand,CallbackRequest,Cart,CartItem,Category,Comparison,Favorite,Order,OrderItem,Product,ProductImage,ProductSpec,Review,)
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -57,12 +57,31 @@ class OrderAdmin(admin.ModelAdmin):
     inlines = [OrderItemInline]
 
 
+from django.contrib import admin
+from .models import CallbackRequest
+
+
 @admin.register(CallbackRequest)
 class CallbackRequestAdmin(admin.ModelAdmin):
-    list_display = ('name', 'phone', 'product', 'is_processed', 'created_at')
-    list_editable = ('is_processed',)
-    list_filter = ('is_processed',)
+    list_display = (
+        "name",
+        "phone",
+        "email",
+        "company",
+        "is_processed",
+        "created_at"
+    )
 
+    list_filter = ("is_processed", "created_at")
+
+    search_fields = (
+        "name",
+        "phone",
+        "email",
+        "company"
+    )
+
+    list_editable = ("is_processed",)
 
 class CartItemInline(admin.TabularInline):
     model = CartItem
@@ -77,3 +96,27 @@ class CartAdmin(admin.ModelAdmin):
 
 admin.site.register(Favorite)
 admin.site.register(Comparison)
+
+from .models import Article
+
+
+@admin.register(Article)
+class ArticleAdmin(admin.ModelAdmin):
+    list_display = ("title", "created_at", "is_published")
+    list_filter = ("is_published", "created_at")
+    search_fields = ("title", "text")
+    list_editable = ("is_published",)
+
+@admin.register(BrandWarranty)
+class BrandWarrantyAdmin(admin.ModelAdmin):
+    list_display = ("brand", "warranty_months", "additional_warranty", "order", "is_active")
+    list_display_links = ("brand",)
+    list_editable = ("order", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("brand__name",)
+    ordering = ("order", "brand__name")
+
+    fieldsets = (
+        ("Основная информация", {"fields": ("brand", "warranty_months", "additional_warranty")}),
+        ("Дополнительная информация", {"fields": ("description", "order", "is_active")}),
+    )

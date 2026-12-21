@@ -1,0 +1,55 @@
+{% load static %}
+
+<section class="new_products">
+    <div class="new_products_content">
+
+        <h2>Новинки</h2>
+
+        <div class="cards">
+
+            {% for product in products %}
+
+            <div class="card">
+
+                <div class="card_top">
+                    {% if product.in_stock %}
+                        <span class="in_stock">В наличии</span>
+                    {% else %}
+                        <span class="out_stock">Распродано</span>
+                    {% endif %}
+                </div>
+
+                <div class="card_image">
+                    {% if product.main_image %}
+                        <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
+                    {% endif %}
+                </div>
+
+                <div class="card_info">
+                    <h3>{{ product.name }}</h3>
+
+                    <p class="card_price">
+                        {{ product.price|floatformat:0 }} сом
+                    </p>
+                </div>
+
+                {% if product.in_stock %}
+                    <div class="card_bottom">
+                        <a href="{{ product.get_absolute_url }}" class="btn">
+                            Подробнее
+                        </a>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            {% empty %}
+                <p>Новинок пока нет</p>
+            {% endfor %}
+
+        </div>
+
+        <a href="#catalog" class="show_all">Показать все</a>
+
+    </div>
+</section>

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}О нас | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="about_banner">
+
+    <img src="{% static 'svg/o_nac.svg' %}" alt="О нас">
+
+    <div class="about_content">
+        <p>
+            <a href="/">Главная</a> /
+            <span>О нас</span>
+        </p>
+
+        <h1>О нас</h1>
+    </div>
+
+</section>
+{% include 'o_nac2.html' %}
+{% include 'o_nac3.html' %}
+{% include 'contacts.html' %}
+
+
+
+
+
+{% endblock %}

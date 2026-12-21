@@ -1,0 +1,445 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="pd_page">
+
+    <div class="pd_container">
+
+        <div class="pd_breadcrumbs">
+
+            <a href="/">Главная</a> /
+
+            <a href="{{ product.category.get_absolute_url }}">
+                {{ product.category.name }}
+            </a> /
+
+            <span>{{ product.name }}</span>
+
+        </div>
+
+        {% for message in messages %}
+
+        <p class="wb_cart_message">{{ message }}</p>
+
+        {% endfor %}
+
+        <div class="pd_main">
+
+            <div class="pd_gallery">
+
+                <div class="pd_main_image">
+
+                    {% if product.main_image %}
+
+                    <img src="{{ product.main_image.url }}"
+                         alt="{{ product.name }}">
+
+                    {% endif %}
+
+                </div>
+
+                <div class="pd_thumbnails">
+
+                    {% for photo in product.images.all %}
+
+                    <a href="{{ photo.image.url }}" target="_blank">
+
+                        <img src="{{ photo.image.url }}"
+                             alt="{{ product.name }}">
+
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="pd_info">
+
+                <h1>{{ product.name }}</h1>
+
+                {% if product.brand %}
+
+                <p class="pd_brand">{{ product.brand.name }}</p>
+
+                {% endif %}
+
+                {% if product.sku %}
+
+                <p class="pd_sku">
+                    Артикул: {{ product.sku }}
+                </p>
+
+                {% endif %}
+
+                {% if product.in_stock %}
+
+                <p class="pd_available">В наличии</p>
+
+                {% else %}
+
+                <p class="pd_unavailable">Распродано</p>
+
+                {% endif %}
+
+                <div class="pd_price">
+
+                    <span>{{ product.price|floatformat:0 }} ₽</span>
+
+                    {% if product.old_price %}
+
+                    <del>{{ product.old_price|floatformat:0 }} ₽</del>
+
+                    {% endif %}
+
+                </div>
+
+                <p class="pd_short_description">
+                    {{ product.short_description|default:product.description }}
+                </p>
+
+                <div class="pd_options">
+
+                    <p>Размер:</p>
+
+                    <div class="pd_sizes">
+
+                        <label>
+                            <input type="radio" name="size" value="S" checked>
+                            <span>S</span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="size" value="M-L">
+                            <span>M-L</span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="size" value="M">
+                            <span>M</span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="size" value="L">
+                            <span>L</span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="size" value="XL">
+                            <span>XL</span>
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="pd_options">
+
+                    <p>Цвет:</p>
+
+                    <div class="pd_colors">
+
+                        <label>
+                            <input type="radio" name="color" value="yellow-green" checked>
+                            <span style="background: #e7ef51;"></span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="color" value="green">
+                            <span style="background: #008b35;"></span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="color" value="yellow">
+                            <span style="background: #ffda38;"></span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="color" value="orange">
+                            <span style="background: #ff8054;"></span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="color" value="brown">
+                            <span style="background: #aa652e;"></span>
+                        </label>
+
+                        <label>
+                            <input type="radio" name="color" value="red">
+                            <span style="background: #ff002e;"></span>
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="pd_actions">
+
+                    <form method="POST"
+                          action="{% url 'cart_add' product.slug %}"
+                          class="pd_cart_form">
+
+                        {% csrf_token %}
+
+                        <input type="number"
+                               name="quantity"
+                               class="pd_quantity"
+                               value="1"
+                               min="1"
+                               max="{{ product.stock }}"
+                               required
+                               {% if not product.in_stock %}
+                               disabled
+                               {% endif %}>
+
+                        <button type="submit"
+                                class="pd_cart"
+                                {% if not product.in_stock %}
+                                disabled
+                                {% endif %}>
+
+                            В корзину
+
+                        </button>
+
+                    </form>
+
+                    <form action="{% url 'favorite_toggle' product.id %}"
+                          method="POST"
+                          class="favorite_form">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="favorite_btn {% if product.id in favorite_ids %}favorite_active{% endif %}"
+                                aria-label="Избранное"
+                                aria-pressed="{% if product.id in favorite_ids %}true{% else %}false{% endif %}"
+                                title="{% if product.id in favorite_ids %}Удалить из избранного{% else %}Добавить в избранное{% endif %}">
+
+                            <svg width="26"
+                                 height="26"
+                                 viewBox="0 0 24 24"
+                                 xmlns="http://www.w3.org/2000/svg">
+
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"
+                                      stroke="currentColor"
+                                      stroke-width="2"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"/>
+
+                            </svg>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="pd_section">
+
+            <h2>Описание</h2>
+
+            <div class="pd_description">
+
+                {{ product.description|linebreaks }}
+
+            </div>
+
+        </div>
+
+        <div class="pd_section">
+
+            <h2>Характеристика</h2>
+
+            <table class="pd_specs">
+
+                <tbody>
+
+                    {% if product.frame_material %}
+
+                    <tr>
+                        <td>Материал рамы</td>
+                        <td>{{ product.get_frame_material_display }}</td>
+                    </tr>
+
+                    {% endif %}
+
+                    {% if product.brand %}
+
+                    <tr>
+                        <td>Производитель</td>
+                        <td>{{ product.brand.name }}</td>
+                    </tr>
+
+                    {% endif %}
+
+                    {% if product.brake_type %}
+
+                    <tr>
+                        <td>Тип тормозов</td>
+                        <td>{{ product.get_brake_type_display }}</td>
+                    </tr>
+
+                    {% endif %}
+
+                    {% for spec in product.extra_specs.all %}
+
+                    <tr>
+                        <td>{{ spec.name }}</td>
+                        <td>{{ spec.value }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                    {% if product.warranty_months %}
+
+                    <tr>
+                        <td>Гарантия</td>
+                        <td>{{ product.warranty_months }} мес.</td>
+                    </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="pd_section">
+
+            <h2>Доставка</h2>
+
+            <div class="pd_delivery">
+
+                <h3>
+                    Для удобства покупателей действует несколько способов доставки товаров
+                </h3>
+
+                <ul>
+
+                    <li>Доставка по Москве, в пределах МКАД</li>
+
+                    <li>Доставка по Московской области</li>
+
+                    <li>Доставка в другие регионы России</li>
+
+                </ul>
+
+                <p class="pd_delivery_note">
+                    Любой из способов доступен при оформлении заказа через сайт или у операторов.
+                </p>
+
+                <p>
+                    Велосипеды и велостанки доставляются в собранном и настроенном виде.
+                </p>
+
+                <p>
+
+                    На вопросы по правилам и стоимости доставки ответит оператор:
+
+                    <a href="tel:+74950557586">
+                        +7 (495) 055-75-86
+                    </a>
+
+                </p>
+
+                <h3>
+                    Для любого заказа возможен самовывоз из магазина
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="pd_section">
+
+            <h2>Похожие товары</h2>
+
+            <div class="pd_related">
+
+                {% for item in related_products %}
+
+                <a href="{{ item.get_absolute_url }}"
+                   class="pd_related_card">
+
+                    <div class="pd_related_top">
+
+                        {% if item.brand.logo %}
+
+                        <img src="{{ item.brand.logo.url }}"
+                             alt="{{ item.brand.name }}">
+
+                        {% endif %}
+
+                        {% if item.in_stock %}
+
+                        <span class="pd_available">
+                            В наличии
+                        </span>
+
+                        {% else %}
+
+                        <span class="pd_unavailable">
+                            Распродано
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="pd_related_image">
+
+                        {% if item.main_image %}
+
+                        <img src="{{ item.main_image.url }}"
+                             alt="{{ item.name }}">
+
+                        {% endif %}
+
+                    </div>
+
+                    <h3>{{ item.name }}</h3>
+
+                    <div class="pd_related_price">
+
+                        <span>{{ item.price|floatformat:0 }} ₽</span>
+
+                        {% if item.old_price %}
+
+                        <del>{{ item.old_price|floatformat:0 }} ₽</del>
+
+                        {% endif %}
+
+                    </div>
+
+                </a>
+
+                {% empty %}
+
+                <p>Пока нет похожих товаров.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <a href="#top" class="pd_up">⌃</a>
+
+    </div>
+
+</section>
+
+{% endblock %}

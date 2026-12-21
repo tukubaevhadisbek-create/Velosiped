@@ -1,0 +1,66 @@
+{% load static %}
+
+<section class="contact-banner" id="contact-form">
+
+    <img class="contact-banner-img"
+         src="{% static 'svg/yellow_mna.svg' %}"
+         alt="">
+
+    <div class="contact-banner-container">
+
+        <div class="contact-banner-content">
+
+            <h2>
+                Свяжитесь с нами<br>
+                по любым вопросам
+            </h2>
+
+            <form method="POST" class="contact-banner-form">
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="contact-form-row">
+                    <div>
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+
+                    <div>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+                </div>
+
+                <div class="contact-form-row">
+                    <div>
+                        {{ form.phone }}
+                        {{ form.phone.errors }}
+                    </div>
+
+                    <div>
+                        {{ form.company }}
+                        {{ form.company.errors }}
+                    </div>
+                </div>
+
+                {{ form.message }}
+                {{ form.message.errors }}
+
+                <button type="submit">
+                    Задать вопрос
+                </button>
+
+                {% for message in messages %}
+                    <p class="contact-success">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>

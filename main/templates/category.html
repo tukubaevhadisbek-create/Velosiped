@@ -1,0 +1,414 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="about_banner">
+
+    <img src="{% static 'svg/bye.svg' %}" alt="{{ category.name }}">
+
+    <div class="about_content">
+
+        <p>
+            <a href="/">Главная</a> /
+
+            {% if section_name %}
+                {{ section_name }} /
+            {% endif %}
+
+            <span>{{ category.name }}</span>
+        </p>
+
+        <h1>{{ category.name }}</h1>
+
+    </div>
+
+</section>
+
+<section class="category_container category_content">
+
+    {% for message in messages %}
+
+        <div class="oc_message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <form method="GET" class="category_filters" id="catalog_filters">
+
+        <div class="filter_stock">
+
+            <span>Только в наличии</span>
+
+            <label class="filter_switch">
+
+                <input type="checkbox"
+                       name="in_stock"
+                       value="1"
+                       {% if request.GET.in_stock %}checked{% endif %}>
+
+                <span></span>
+
+            </label>
+
+        </div>
+
+        <details class="filter_group" open>
+
+            <summary>Категории товара</summary>
+
+            {% for item in categories %}
+
+                <a href="{{ item.get_absolute_url }}" class="filter_category">
+
+                    <span class="category_check {% if item.id == category.id %}checked{% endif %}">
+
+                        {% if item.id == category.id %}
+                            ✓
+                        {% endif %}
+
+                    </span>
+
+                    {{ item.name }}
+
+                </a>
+
+            {% endfor %}
+
+        </details>
+
+        <details class="filter_group" open>
+
+            <summary>Цена</summary>
+
+            <div class="filter_price_line">
+
+                <span></span>
+                <span></span>
+
+            </div>
+
+            <div class="filter_price">
+
+                <input type="number"
+                       name="min_price"
+                       placeholder="0 ₽"
+                       min="0"
+                       value="{{ request.GET.min_price }}">
+
+                <span>–</span>
+
+                <input type="number"
+                       name="max_price"
+                       placeholder="До ₽"
+                       min="0"
+                       value="{{ request.GET.max_price }}">
+
+            </div>
+
+        </details>
+
+        <details class="filter_group" open>
+
+            <summary>Бренд</summary>
+
+            {% for brand in brands %}
+
+                <label class="filter_checkbox">
+
+                    <input type="checkbox"
+                           name="brand"
+                           value="{{ brand.id }}"
+                           {% if brand.id in selected_brands %}checked{% endif %}>
+
+                    {{ brand.name }}
+
+                </label>
+
+            {% empty %}
+
+                <p class="filter_empty">Нет брендов</p>
+
+            {% endfor %}
+
+        </details>
+
+        <details class="filter_group" open>
+
+            <summary>Материал рамы</summary>
+
+            {% for value, name in materials %}
+
+                <label class="filter_checkbox">
+
+                    <input type="checkbox"
+                           name="material"
+                           value="{{ value }}"
+                           {% if value in selected_materials %}checked{% endif %}>
+
+                    {{ name }}
+
+                </label>
+
+            {% endfor %}
+
+        </details>
+
+        <details class="filter_group" open>
+
+            <summary>Цвет</summary>
+
+            <div class="filter_colors">
+
+                {% for color in colors %}
+
+                    <label class="filter_color">
+
+                        <input type="checkbox"
+                               name="color"
+                               value="{{ color }}">
+
+                        <span class="color_{{ forloop.counter }}"></span>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+        </details>
+
+        <input type="hidden"
+               name="layout"
+               value="{{ layout|default:'3' }}">
+
+        <button type="submit" class="filter_apply">
+            Применить фильтры
+        </button>
+
+        <a href="{{ category.get_absolute_url }}" class="filter_reset">
+            Сбросить фильтры
+        </a>
+
+    </form>
+
+    <div class="category_products">
+
+        <div class="category_sort">
+
+            <select name="sort" form="catalog_filters">
+
+                <option value="new" {% if sort == 'new' %}selected{% endif %}>
+                    Сортировка от последнего
+                </option>
+
+                <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>
+                    По возрастанию цены
+                </option>
+
+                <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>
+                    По убыванию цены
+                </option>
+
+                <option value="name" {% if sort == 'name' %}selected{% endif %}>
+                    По названию
+                </option>
+
+            </select>
+
+            <div class="catalog_view">
+
+                <a href="?{{ filter_query }}&amp;layout=3">
+                    ▦
+                </a>
+
+                <a href="?{{ filter_query }}&amp;layout=2">
+                    ▥
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="category_grid {% if layout == '2' %}category_grid_two{% endif %}">
+
+            {% for product in products %}
+
+                <div class="catalog_card">
+
+                    <div class="catalog_card_top">
+
+                        {% if product.brand.logo %}
+
+                            <img src="{{ product.brand.logo.url }}"
+                                 alt="{{ product.brand.name }}">
+
+                        {% endif %}
+
+                        {% if product.in_stock %}
+
+                            <span class="catalog_available">
+                                В наличии
+                            </span>
+
+                        {% else %}
+
+                            <span class="catalog_unavailable">
+                                Распродано
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <a href="{{ product.get_absolute_url }}"
+                       class="catalog_product_image">
+
+                        {% if product.main_image %}
+
+                            <img src="{{ product.main_image.url }}"
+                                 alt="{{ product.name }}">
+
+                        {% endif %}
+
+                    </a>
+
+                    <a href="{{ product.get_absolute_url }}"
+                       class="catalog_product_name">
+
+                        {{ product.name }}
+
+                    </a>
+
+                    <div class="catalog_price">
+
+                        <span>
+                            {{ product.price|floatformat:0 }} ₽
+                        </span>
+
+                        {% if product.old_price %}
+
+                            <del>
+                                {{ product.old_price|floatformat:0 }} ₽
+                            </del>
+
+                        {% endif %}
+
+                    </div>
+
+                    <a href="{{ product.get_absolute_url }}"
+                       class="catalog_buy">
+
+                        Подробнее
+
+                    </a>
+
+                    {% if product.in_stock %}
+
+                        <a href="#one-click-{{ product.id }}"
+                           class="oc_button">
+
+                            В 1 клик
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                {% if forloop.counter == 2 and products.number == 1 %}
+
+                    <a href="{% url 'category' 'ekipirovka' %}"
+                       class="catalog_sale">
+
+                        <span>Акция</span>
+
+                        <h2>
+                            СКИДКА<br>
+                            20%
+                        </h2>
+
+                        <h3>
+                            НА ВСЮ<br>
+                            ЭКИПИРОВКУ
+                        </h3>
+
+                    </a>
+
+                {% endif %}
+
+            {% empty %}
+
+                <p>В данной категории пока нет товаров.</p>
+
+            {% endfor %}
+
+        </div>
+
+        {% if products.paginator.num_pages > 1 %}
+
+            <div class="catalog_pagination">
+
+                {% if products.has_previous %}
+
+                    <a href="?{{ filter_query }}&amp;page=1">
+                        «
+                    </a>
+
+                    <a href="?{{ filter_query }}&amp;page={{ products.previous_page_number }}">
+                        ‹
+                    </a>
+
+                {% endif %}
+
+                {% for number in products.paginator.page_range %}
+
+                    <a href="?{{ filter_query }}&amp;page={{ number }}"
+                       class="{% if products.number == number %}active{% endif %}">
+
+                        {{ number }}
+
+                    </a>
+
+                {% endfor %}
+
+                {% if products.has_next %}
+
+                    <a href="?{{ filter_query }}&amp;page={{ products.next_page_number }}">
+                        ›
+                    </a>
+
+                    <a href="?{{ filter_query }}&amp;page={{ products.paginator.num_pages }}">
+                        »
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <a href="#top" class="catalog_up">
+        ⌃
+    </a>
+
+</section>
+
+{% for product in products %}
+
+    {% if product.in_stock %}
+
+        {% include 'one_click.html' %}
+
+    {% endif %}
+
+{% endfor %}
+
+{% endblock %}

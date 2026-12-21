@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="modal_overlay">
+    <div class="thanks_folower">
+        <a href="/" class="modal_close">&times;</a>
+        <img src="{% static 'svg/ptichka.svg' %}" alt="">
+        <p>Благодарим за подписку!</p>
+    </div>
+</div>
+
+{% endblock %}

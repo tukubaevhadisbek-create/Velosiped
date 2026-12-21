@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Веломастерская | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="about_banner">
+
+    <img src="{% static 'svg/velo_master.svg' %}" alt="Веломастерская">
+
+    <div class="about_content">
+        <p>
+            <a href="/">Главная</a> /
+            <span>Веломастерская</span>
+        </p>
+
+        <h1>Веломастерская</h1>
+    </div>
+
+</section>
+
+{% include 'workshop_content.html' %}
+{% include 'logos.html' %}
+
+
+
+
+
+{% endblock %}

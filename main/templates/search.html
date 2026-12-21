@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="search_page">
+
+    <div class="search_container">
+
+        <div class="search_breadcrumbs">
+
+            <a href="{% url 'home' %}">Главная</a>
+
+            <span>/</span>
+
+            <span>Поиск</span>
+
+        </div>
+
+        <h1>Результаты поиска</h1>
+
+        <form action="{% url 'search' %}" method="GET" class="search_result_form">
+
+            <input type="search"
+                   name="q"
+                   value="{{ query }}"
+                   placeholder="Поиск товаров"
+                   required>
+
+            <button type="submit">
+                Найти
+            </button>
+
+        </form>
+
+        {% if query %}
+
+        <p class="search_result_count">
+
+            По запросу «{{ query }}» найдено товаров: {{ products_count }}
+
+        </p>
+
+        <div class="search_products">
+
+            {% for product in products %}
+
+            <a href="{{ product.get_absolute_url }}" class="search_product">
+
+                <div class="search_product_top">
+
+                    {% if product.brand.logo %}
+
+                    <img src="{{ product.brand.logo.url }}" class="search_brand" alt="{{ product.brand.name }}">
+
+                    {% endif %}
+
+                    {% if product.in_stock %}
+
+                    <span class="search_in_stock">В наличии</span>
+
+                    {% else %}
+
+                    <span class="search_out_stock">Нет в наличии</span>
+
+                    {% endif %}
+
+                </div>
+
+                {% if product.main_image %}
+
+                <img src="{{ product.main_image.url }}" class="search_product_image" alt="{{ product.name }}">
+
+                {% endif %}
+
+                <h3>{{ product.name }}</h3>
+
+                <div class="search_product_price">
+
+                    <span>{{ product.price|floatformat:0 }} ₽</span>
+
+                    {% if product.old_price %}
+
+                    <del>{{ product.old_price|floatformat:0 }} ₽</del>
+
+                    {% endif %}
+
+                </div>
+
+            </a>
+
+            {% empty %}
+
+            <div class="search_empty">
+
+                <h3>Ничего не найдено</h3>
+
+                <p>Попробуйте изменить поисковый запрос.</p>
+
+                <a href="{% url 'home' %}">На главную</a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

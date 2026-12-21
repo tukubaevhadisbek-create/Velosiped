@@ -1,0 +1,18 @@
+{% load static %}
+
+<section class="favotyte">
+    <div class="favoryte">
+        <h1>Лучшие модели<br>для зимней<br>езды</h1>
+
+        <div class="cards">
+            {% for product in featured_products %}
+                {% include 'product_card.html' %}
+            {% empty %}
+                <p>Товаров пока нет</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <img class="kaplya kaplya_left" src="{% static 'svg/kaplya.svg' %}" alt="">
+    <img class="kaplya kaplya_right" src="{% static 'svg/kaplya.svg' %}" alt="">
+</section>

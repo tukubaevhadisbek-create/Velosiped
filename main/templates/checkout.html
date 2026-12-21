@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Оформление заказа | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="checkout_page">
+
+    <div class="checkout_container">
+
+        <div class="checkout_breadcrumbs">
+            <a href="/">Главная</a> /
+            <span>Оформление заказа</span>
+        </div>
+
+        <h1>Оформление заказа</h1>
+
+        {% for message in messages %}
+            <p class="checkout_message">{{ message }}</p>
+        {% endfor %}
+
+        <form method="POST" action="{% url 'checkout' %}">
+
+            {% csrf_token %}
+
+            <div class="checkout_grid">
+
+                <div class="checkout_details">
+
+                    <h2>1 Детали оплаты</h2>
+
+                    <div class="checkout_row">
+
+                        <input type="text"
+                               name="first_name"
+                               placeholder="Имя*"
+                               maxlength="70"
+                               value="{{ request.POST.first_name }}"
+                               required>
+
+                        <input type="text"
+                               name="last_name"
+                               placeholder="Фамилия*"
+                               maxlength="70"
+                               value="{{ request.POST.last_name }}"
+                               required>
+
+                    </div>
+
+                    <div class="checkout_address">
+
+                        <input type="text"
+                               name="city"
+                               placeholder="Город"
+                               maxlength="80"
+                               value="{{ request.POST.city }}">
+
+                        <input type="text"
+                               name="street"
+                               placeholder="Улица"
+                               maxlength="120"
+                               value="{{ request.POST.street }}">
+
+                        <input type="text"
+                               name="house"
+                               placeholder="Дом"
+                               maxlength="20"
+                               value="{{ request.POST.house }}">
+
+                        <input type="text"
+                               name="apartment"
+                               placeholder="Кв."
+                               maxlength="20"
+                               value="{{ request.POST.apartment }}">
+
+                    </div>
+
+                    <div class="checkout_row">
+
+                        <input type="tel"
+                               name="phone"
+                               placeholder="Телефон*"
+                               maxlength="30"
+                               value="{{ request.POST.phone }}"
+                               required>
+
+                        <input type="email"
+                               name="email"
+                               placeholder="E-mail*"
+                               maxlength="254"
+                               value="{{ request.POST.email }}"
+                               required>
+
+                    </div>
+
+                    <textarea name="comment"
+                              placeholder="Комментарий к заказу"
+                              maxlength="2000">{{ request.POST.comment }}</textarea>
+
+                </div>
+
+                <div class="checkout_delivery">
+
+                    <h2>2 Детали<br>доставки</h2>
+
+                    <h3>Способ доставки</h3>
+
+                    <label>
+                        <input type="radio"
+                               name="delivery_method"
+                               value="courier"
+                               {% if request.POST.delivery_method != 'pickup' %}checked{% endif %}>
+
+                        Курьерская доставка
+                    </label>
+
+                    <label>
+                        <input type="radio"
+                               name="delivery_method"
+                               value="pickup"
+                               {% if request.POST.delivery_method == 'pickup' %}checked{% endif %}>
+
+                        Самовывоз
+                    </label>
+
+                    <h3>Способ оплаты</h3>
+
+                    <label>
+                        <input type="radio"
+                               name="payment_method"
+                               value="online"
+                               disabled>
+
+                        Оплата онлайн, на сайте
+                    </label>
+
+                    <label>
+                        <input type="radio"
+                               name="payment_method"
+                               value="card"
+                               {% if request.POST.payment_method == 'card' %}checked{% endif %}>
+
+                        Оплата картой при получении
+                    </label>
+
+                    <label>
+                        <input type="radio"
+                               name="payment_method"
+                               value="cash"
+                               {% if request.POST.payment_method != 'card' %}checked{% endif %}>
+
+                        Оплата наличными при получении
+                    </label>
+
+                </div>
+
+            </div>
+
+            <div class="checkout_order">
+
+                <div class="checkout_order_title">
+
+                    <h2>3 Ваш заказ</h2>
+
+                </div>
+
+                <div class="checkout_order_info">
+
+                    <h3>Товары в заказе</h3>
+
+                    {% for item in items %}
+
+                    <div class="checkout_info_row">
+
+                        <span>{{ item.product.name }}</span>
+
+                        <span>× {{ item.quantity }}</span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="checkout_order_total">
+
+                    <div class="checkout_total">
+
+                        <span>Итого: {{ quantity }} шт.</span>
+
+                        <strong>{{ total|floatformat:0 }} ₽</strong>
+
+                    </div>
+
+                    <button type="submit"
+                            {% if not items %}disabled{% endif %}>
+
+                        Подтвердить заказ
+
+                    </button>
+
+                    <p>
+                        Ваши личные данные будут использоваться
+                        для обработки заказа и других целей,
+                        описанных в нашей
+
+                        <a href="{% url 'pol_sog' %}">
+                            политике конфиденциальности.
+                        </a>
+                    </p>
+
+                </div>
+
+            </div>
+
+        </form>
+
+        <a href="#top" class="checkout_up">⌃</a>
+
+    </div>
+
+</section>
+
+{% if confirmed_order %}
+
+<div class="checkout_modal">
+
+    <div class="checkout_modal_window">
+
+        <a href="/" class="checkout_modal_close">×</a>
+
+        <h2>Ваш заказ<br>подтверждён</h2>
+
+        <p>
+            Спасибо за покупку!
+            Ваш заказ успешно оформлен.
+            Наш менеджер свяжется с вами
+            для уточнения деталей.
+        </p>
+
+        <p>
+            Номер заказа: №{{ confirmed_order.id }}
+        </p>
+
+        <p>
+            Сумма заказа: {{ confirmed_order.total|floatformat:0 }} ₽
+        </p>
+
+        <a href="{% url 'order_tracking' confirmed_order.id %}"
+           class="checkout_tracking">
+
+            Отследить заказ
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

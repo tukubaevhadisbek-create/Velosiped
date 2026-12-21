@@ -1,0 +1,271 @@
+{% load static %}
+
+{% if request.user.is_authenticated %}
+
+<div class="auth_overlay" id="auth_menu">
+
+    <a href="#top" class="auth_background"></a>
+
+    <div class="auth_sidebar">
+
+        <a href="#top" class="auth_close">&times;</a>
+
+        <h2>Мой аккаунт</h2>
+
+        <div class="auth_account_links">
+
+            <a href="{% url 'account' %}?section=orders">
+                История заказов
+            </a>
+
+            <a href="{% url 'account' %}?section=personal">
+                Персональные данные
+            </a>
+
+            <a href="{% url 'account' %}?section=password">
+                Смена пароля
+            </a>
+
+            <a href="{% url 'account' %}?section=favorites">
+                Список желаний
+            </a>
+
+            <form action="{% url 'account_logout' %}" method="POST">
+
+                {% csrf_token %}
+
+                <button type="submit" class="auth_logout">
+                    Выйти
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="auth_overlay" id="auth_login">
+
+    <a href="#top" class="auth_background"></a>
+
+    <div class="auth_sidebar">
+
+        <a href="#top" class="auth_close">&times;</a>
+
+        <div class="auth_tabs">
+
+            <a href="#auth_login" class="auth_tab_active">
+                Войти
+            </a>
+
+            <a href="#auth_register">
+                Регистрация
+            </a>
+
+        </div>
+
+        {% for message in messages %}
+
+        {% if 'auth_login' in message.tags %}
+
+        <p class="auth_error">{{ message }}</p>
+
+        {% endif %}
+
+        {% endfor %}
+
+        <form action="{% url 'account_login' %}"
+              method="POST"
+              class="auth_form">
+
+            {% csrf_token %}
+
+            <label for="login_username">
+                Имя пользователя
+            </label>
+
+            <input type="text"
+                   id="login_username"
+                   name="username"
+                   autocomplete="username"
+                   required>
+
+            <label for="login_password">
+                Пароль
+            </label>
+
+            <input type="password"
+                   id="login_password"
+                   name="password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="submit" class="auth_submit">
+                Войти
+            </button>
+
+            <div class="auth_form_bottom">
+
+                <label class="auth_remember">
+
+                    <input type="checkbox" name="remember">
+
+                    Запомнить меня
+
+                </label>
+
+                <a href="#auth_reset">
+                    Забыли пароль?
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<div class="auth_overlay" id="auth_register">
+
+    <a href="#top" class="auth_background"></a>
+
+    <div class="auth_sidebar">
+
+        <a href="#top" class="auth_close">&times;</a>
+
+        <div class="auth_tabs">
+
+            <a href="#auth_register" class="auth_tab_active">
+                Регистрация
+            </a>
+
+            <a href="#auth_login">
+                Войти
+            </a>
+
+        </div>
+
+        {% for message in messages %}
+
+        {% if 'auth_register' in message.tags %}
+
+        <p class="auth_error">{{ message }}</p>
+
+        {% endif %}
+
+        {% endfor %}
+
+        <form action="{% url 'account_register' %}"
+              method="POST"
+              class="auth_form">
+
+            {% csrf_token %}
+
+            <label for="register_username">
+                Имя пользователя
+            </label>
+
+            <input type="text"
+                   id="register_username"
+                   name="username"
+                   maxlength="150"
+                   autocomplete="username"
+                   required>
+
+            <label for="register_email">
+                E-mail
+            </label>
+
+            <input type="email"
+                   id="register_email"
+                   name="email"
+                   maxlength="254"
+                   autocomplete="email"
+                   required>
+
+            <label for="register_password">
+                Пароль
+            </label>
+
+            <input type="password"
+                   id="register_password"
+                   name="password1"
+                   autocomplete="new-password"
+                   required>
+
+            <label for="register_password2">
+                Подтвердите пароль
+            </label>
+
+            <input type="password"
+                   id="register_password2"
+                   name="password2"
+                   autocomplete="new-password"
+                   required>
+
+            <button type="submit" class="auth_submit">
+                Регистрация
+            </button>
+
+            <p class="auth_register_bottom">
+
+                Уже зарегистрированы?
+
+                <a href="#auth_login">Войти</a>
+
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<div class="auth_overlay" id="auth_reset">
+
+    <a href="#top" class="auth_background"></a>
+
+    <div class="auth_sidebar">
+
+        <a href="#top" class="auth_close">&times;</a>
+
+        <h3>Забыли пароль?</h3>
+
+        <p class="auth_description">
+
+            Укажите свой E-mail. Ссылку на создание нового
+            пароля вы получите по электронной почте.
+
+        </p>
+
+        <form class="auth_form">
+
+            <label for="reset_email">E-mail</label>
+
+            <input type="email"
+                   id="reset_email"
+                   name="email"
+                   required>
+
+            <button type="button"
+                    class="auth_submit"
+                    disabled>
+
+                Сброс пароля
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endif %}

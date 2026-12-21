@@ -1,0 +1,39 @@
+{% load static %}
+
+<div class="card">
+
+    <div class="card_top">
+        {% if product.in_stock %}
+            <span class="in_stock">В наличии</span>
+        {% else %}
+            <span class="out_stock">Распродано</span>
+        {% endif %}
+    </div>
+
+    <div class="card_image">
+        {% if product.main_image %}
+            <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
+        {% endif %}
+    </div>
+
+    <div class="card_info">
+        <h3>{{ product.name }}</h3>
+
+        <div class="card_price">
+            <span>{{ product.price|floatformat:0 }} сом</span>
+
+            {% if product.old_price %}
+                <span class="old_price">
+                    {{ product.old_price|floatformat:0 }} сом
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if product.in_stock %}
+        <div class="card_bottom">
+            <a href="#" class="btn">В 1 клик</a>
+        </div>
+    {% endif %}
+
+</div>

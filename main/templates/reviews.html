@@ -1,0 +1,43 @@
+{% load static %}
+
+<section class="reviews">
+    <div class="reviews_content">
+
+        <h1>Последние обзоры</h1>
+
+        <div class="reviews_cards">
+
+            {% for review in reviews %}
+
+                <div class="review_card">
+
+                    <div class="review_image">
+                        <img src="{{ review.image.url }}" alt="{{ review.title }}">
+                    </div>
+
+                    <div class="review_info">
+
+                        <span class="review_date">
+                            {{ review.created_at|date:"d.m.Y" }}
+                        </span>
+
+                        <span class="review_tag">#обзор</span>
+
+                        <h3>{{ review.title|truncatechars:110 }}</h3>
+
+                        <a href="#" class="review_link">Подробнее</a>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+                <p>Обзоров пока нет</p>
+            {% endfor %}
+
+        </div>
+
+        <a href="#" class="show_all">Показать все</a>
+
+    </div>
+</section>

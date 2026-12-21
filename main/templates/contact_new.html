@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Контакты | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="about_banner">
+
+    <img src="{% static 'svg/map2.svg' %}" alt="Контакты">
+
+    <div class="about_content">
+        <p>
+            <a href="/">Главная</a> /
+            <span>Контакты</span>
+        </p>
+
+        <h1>Контакты</h1>
+    </div>
+
+</section>
+
+{% include 'contacts.html' %}
+{% include 'call_forme.html' %}
+{% include 'logos.html' %}
+
+
+
+{% endblock %}

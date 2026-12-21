@@ -23,8 +23,7 @@ class Category(models.Model):
         return self.name
 
     def get_absolute_url(self):
-        return reverse("catalog:category", kwargs={"slug": self.slug})
-
+        return reverse("category", kwargs={"slug": self.slug})
 
 class Brand(models.Model):
     name = models.CharField(verbose_name="Название", max_length=100)
@@ -93,7 +92,7 @@ class Product(models.Model):
         return self.name
 
     def get_absolute_url(self):
-        return reverse("catalog:product", kwargs={"slug": self.slug})
+        return reverse("product_detail", kwargs={"slug": self.slug})
 
     @property
     def in_stock(self):
@@ -230,6 +229,8 @@ class OrderItem(models.Model):
         return self.price * self.quantity
 
 class CallbackRequest(models.Model):
+    email = models.EmailField(verbose_name="Email", blank=True)
+    company = models.CharField(verbose_name="Компания", max_length=200, blank=True)
     name = models.CharField(verbose_name="Имя", max_length=100)
     phone = models.CharField(verbose_name="Телефон", max_length=30)
     message = models.TextField(verbose_name="Сообщение", blank=True)
@@ -248,6 +249,10 @@ class CallbackRequest(models.Model):
 class Cart(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='cart')
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+            verbose_name = "Карта"
+            verbose_name_plural = "Карты"
 
     def __str__(self):
         return f"Корзина {self.user.username}"
@@ -282,6 +287,8 @@ class Favorite(models.Model):
         constraints = [
             models.UniqueConstraint(fields=['user', 'product'], name='unique_favorite_product')
         ]
+        verbose_name = "Избранный"
+        verbose_name_plural = "Избранные"
 
     def __str__(self):
         return f"{self.user.username} — {self.product.name}"
@@ -295,6 +302,51 @@ class Comparison(models.Model):
         constraints = [
             models.UniqueConstraint(fields=['user', 'product'], name='unique_comparison_product')
         ]
-
+        verbose_name = "сравнение"
+        verbose_name_plural = "сравнение"
     def __str__(self):
         return f"{self.user.username} — {self.product.name}"
+
+class Subscriber(models.Model):
+    email = models.EmailField(unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Подписка"
+        verbose_name_plural = "Подписки"
+
+    def __str__(self):
+        return self.email
+
+class Article(models.Model):
+    title = models.CharField(verbose_name="Заголовок", max_length=255)
+    image = models.ImageField(verbose_name="Изображение", upload_to="articles/")
+    text = models.TextField(verbose_name="Содержание")
+    is_published = models.BooleanField(verbose_name="Опубликован", default=False)
+    created_at = models.DateTimeField(verbose_name="Дата", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Обзор"
+        verbose_name_plural = "Обзоры"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+
+
+class BrandWarranty(models.Model):
+    brand = models.OneToOneField(Brand,verbose_name="Бренд",on_delete=models.CASCADE,related_name="warranty")
+    warranty_months = models.PositiveSmallIntegerField(verbose_name="Гарантия, мес.",null=True,blank=True)
+    additional_warranty = models.CharField(verbose_name="Дополнительная гарантия",max_length=255,blank=True)
+    description = models.TextField(verbose_name="Условия гарантии",blank=True)
+    order = models.PositiveIntegerField(verbose_name="Порядок",default=0)
+    is_active = models.BooleanField(verbose_name="Показывать",default=True)
+
+    class Meta:
+        verbose_name = "Гарантия бренда"
+        verbose_name_plural = "Гарантии брендов"
+        ordering = ["order", "brand__name"]
+
+    def __str__(self):
+        return self.brand.name

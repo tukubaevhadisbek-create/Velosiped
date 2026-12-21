@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Хранение велосипеда | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="about_banner">
+
+    <img src="{% static 'svg/hra.svg' %}" alt="Хранение велосипеда">
+
+    <div class="about_content">
+        <p>
+            <a href="/">Главная</a> /
+            <span>Хранение велосипеда</span>
+        </p>
+
+        <h1>Хранение велосипеда</h1>
+    </div>
+
+</section>
+{% include 'storage_content.html' %}
+{% include 'logos.html' %}
+
+
+
+
+
+{% endblock %}

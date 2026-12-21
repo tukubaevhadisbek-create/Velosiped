@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Мой аккаунт | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="account_page">
+
+    <div class="account_container">
+
+        <aside class="account_sidebar">
+
+            <h3>Мой аккаунт</h3>
+
+            <nav class="account_menu">
+
+                <a href="{% url 'account' %}?section=orders"
+                   class="{% if section == 'orders' %}account_active{% endif %}">
+                    История заказов
+                </a>
+
+                <a href="{% url 'account' %}?section=personal"
+                   class="{% if section == 'personal' %}account_active{% endif %}">
+                    Персональные данные
+                </a>
+
+                <a href="{% url 'account' %}?section=password"
+                   class="{% if section == 'password' %}account_active{% endif %}">
+                    Смена пароля
+                </a>
+
+                <a href="{% url 'account' %}?section=favorites"
+                   class="{% if section == 'favorites' %}account_active{% endif %}">
+                    Список желаний
+                </a>
+
+                {% if request.user.is_authenticated %}
+
+                    <form action="{% url 'account_logout' %}" method="POST">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="account_logout">
+                            Выйти
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </nav>
+
+        </aside>
+
+        <div class="account_content">
+
+            {% if not request.user.is_authenticated %}
+
+                <h1>Мой аккаунт</h1>
+
+                <p class="account_empty">
+                    Для доступа к личному кабинету необходимо авторизоваться.
+                </p>
+
+            {% else %}
+
+                {% for message in messages %}
+
+                    {% if 'subscription' not in message.tags %}
+
+                        <p class="account_message {{ message.tags }}">
+                            {{ message }}
+                        </p>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if section == 'orders' %}
+
+                    <h1>История заказов</h1>
+
+                    <div class="account_orders">
+
+                        {% for order in orders %}
+
+                            <div class="account_order">
+
+                                <div class="account_order_top">
+
+                                    <h3>Заказ №{{ order.id }}</h3>
+
+                                    <span>
+                                        {{ order.get_status_display }}
+                                    </span>
+
+                                </div>
+
+                                <p>
+                                    {{ order.created_at|date:"d.m.Y" }}
+                                </p>
+
+                                {% for item in order.items.all %}
+
+                                    <div class="account_order_item">
+
+                                        {% if item.product.main_image %}
+
+                                            <img src="{{ item.product.main_image.url }}"
+                                                 alt="{{ item.product.name }}">
+
+                                        {% endif %}
+
+                                        <div>
+
+                                            <a href="{{ item.product.get_absolute_url }}">
+                                                {{ item.product.name }}
+                                            </a>
+
+                                            <p>
+                                                Количество: {{ item.quantity }}
+                                            </p>
+
+                                        </div>
+
+                                        <span>
+                                            {{ item.subtotal|floatformat:0 }} ₽
+                                        </span>
+
+                                    </div>
+
+                                {% endfor %}
+
+                                <div class="account_order_bottom">
+
+                                    <a href="{% url 'order_tracking' order.id %}">
+                                        Подробнее о заказе
+                                    </a>
+
+                                    <strong>
+                                        {{ order.total|floatformat:0 }} ₽
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        {% empty %}
+
+                            <p class="account_empty">
+                                У вас пока нет заказов.
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% elif section == 'personal' %}
+
+                    <h1>Персональные данные</h1>
+
+                    <form method="POST" class="account_form">
+
+                        {% csrf_token %}
+
+                        <label>Имя</label>
+
+                        <input type="text"
+                               name="first_name"
+                               value="{{ request.user.first_name }}"
+                               maxlength="150"
+                               required>
+
+                        <label>Фамилия</label>
+
+                        <input type="text"
+                               name="last_name"
+                               value="{{ request.user.last_name }}"
+                               maxlength="150"
+                               required>
+
+                        <label>E-mail</label>
+
+                        <input type="email"
+                               name="email"
+                               value="{{ request.user.email }}"
+                               maxlength="254"
+                               required>
+
+                        <button type="submit">
+                            Сохранить изменения
+                        </button>
+
+                    </form>
+
+                {% elif section == 'password' %}
+
+                    <h1>Смена пароля</h1>
+
+                    <form method="POST" class="account_form">
+
+                        {% csrf_token %}
+
+                        <label>Текущий пароль</label>
+
+                        {{ password_form.old_password }}
+
+                        {{ password_form.old_password.errors }}
+
+                        <label>Новый пароль</label>
+
+                        {{ password_form.new_password1 }}
+
+                        {{ password_form.new_password1.errors }}
+
+                        <label>Повторите новый пароль</label>
+
+                        {{ password_form.new_password2 }}
+
+                        {{ password_form.new_password2.errors }}
+
+                        {{ password_form.non_field_errors }}
+
+                        <button type="submit">
+                            Изменить пароль
+                        </button>
+
+                    </form>
+
+                {% elif section == 'favorites' %}
+
+                    <h1>Список желаний</h1>
+
+                    <div class="account_favorites_grid">
+
+                        {% for favorite in favorites %}
+
+                            <div class="account_favorite_card">
+
+                                <div class="account_favorite_top">
+
+                                    {% if favorite.product.brand.logo %}
+
+                                        <img src="{{ favorite.product.brand.logo.url }}"
+                                             class="account_brand"
+                                             alt="{{ favorite.product.brand.name }}">
+
+                                    {% else %}
+
+                                        <span></span>
+
+                                    {% endif %}
+
+                                    {% if favorite.product.in_stock %}
+
+                                        <span class="account_available">
+                                            В наличии
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="account_unavailable">
+                                            Распродано
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                                <a href="{{ favorite.product.get_absolute_url }}"
+                                   class="account_product_link">
+
+                                    {% if favorite.product.main_image %}
+
+                                        <img src="{{ favorite.product.main_image.url }}"
+                                             class="account_product_image"
+                                             alt="{{ favorite.product.name }}">
+
+                                    {% endif %}
+
+                                </a>
+
+                                <a href="{{ favorite.product.get_absolute_url }}"
+                                   class="account_product_name">
+
+                                    {{ favorite.product.name }}
+
+                                </a>
+
+                                <div class="account_product_bottom">
+
+                                    <div class="account_product_price">
+
+                                        <span>
+                                            {{ favorite.product.price|floatformat:0 }} ₽
+                                        </span>
+
+                                        {% if favorite.product.old_price %}
+
+                                            <del>
+                                                {{ favorite.product.old_price|floatformat:0 }} ₽
+                                            </del>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    <form action="{% url 'favorite_toggle' favorite.product.id %}"
+                                          method="POST"
+                                          class="favorite_form">
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="source"
+                                               value="account">
+
+                                        <button type="submit"
+                                                class="favorite_btn favorite_active"
+                                                title="Удалить из списка желаний"
+                                                aria-label="Удалить из списка желаний">
+
+                                            <svg width="24" height="24"
+                                                 viewBox="0 0 24 24">
+
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"
+                                                      stroke="currentColor"
+                                                      stroke-width="2"
+                                                      stroke-linejoin="round"/>
+
+                                            </svg>
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        {% empty %}
+
+                            <p class="account_empty">
+                                Ваш список желаний пока пуст.
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <a href="#top" class="account_up">⌃</a>
+
+</section>
+
+{% endblock %}

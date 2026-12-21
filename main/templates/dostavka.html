@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Доставка и оплата | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="about_banner">
+
+    <img src="{% static 'svg/dostavka.svg' %}" alt="Доставка и оплата">
+
+    <div class="about_content">
+        <p>
+            <a href="/">Главная</a> /
+            <span>Доставка и оплата</span>
+        </p>
+
+        <h1>Доставка и оплата</h1>
+    </div>
+
+</section>
+
+{% include 'delivery_info.html' %}
+
+
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Блог | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="about_banner">
+
+    <img src="{% static 'svg/dostavka.svg' %}" alt="Блог">
+
+    <div class="about_content">
+        <p>
+            <a href="/">Главная</a> /
+            <span>Блог</span>
+        </p>
+
+        <h1>Блог</h1>
+    </div>
+
+</section>
+
+{% include 'blog_cards.html' %}
+
+{% endblock %}

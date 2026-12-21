@@ -1,0 +1,66 @@
+<section class="blog-section">
+
+    <div class="blog-container">
+
+        <div class="blog-grid">
+
+            {% for article in articles %}
+
+                <article class="blog-card">
+
+                    <a href="{% url 'article_detail' article.pk %}"
+                       class="blog-card-image">
+
+                        {% if article.image %}
+                            <img src="{{ article.image.url }}"
+                                 alt="{{ article.title }}">
+                        {% endif %}
+
+                    </a>
+
+                    <div class="blog-card-content">
+
+                        <p class="blog-card-date">
+                            {{ article.created_at|date:"d.m.Y" }}
+                        </p>
+
+                        <p class="blog-card-tag">
+                            #обзор
+                        </p>
+
+                        <h3 class="blog-card-title">
+                            {{ article.title|truncatechars:100 }}
+                        </h3>
+
+                        <a href="{% url 'article_detail' article.pk %}"
+                           class="blog-card-link">
+                            Подробнее
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <p>Обзоры пока не добавлены.</p>
+
+            {% endfor %}
+
+        </div>
+
+        {% if has_more and not show_all %}
+
+            <div class="blog-show-all">
+
+                <a href="?all=1">
+                    Показать все
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>

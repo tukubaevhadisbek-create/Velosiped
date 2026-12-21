@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Гарантии | World Bike{% endblock %}
+
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+
+<section class="about_banner">
+
+    <img src="{% static 'svg/map2.svg' %}" alt="Гарантии">
+
+    <div class="about_content">
+        <p>
+            <a href="/">Главная</a> /
+            <span>Гарантии</span>
+        </p>
+
+        <h1>Гарантии</h1>
+    </div>
+
+</section>
+
+{% include 'waranty.html' %}
+{% include 'logos.html' %}
+
+
+
+{% endblock %}
